@@ -1,0 +1,40 @@
+.TH DEBSCOPE 1 "December 2026" "debscope 0.1.0" "User Commands"
+.SH NAME
+debscope \- visualize, audit and safely clean installed Debian packages
+.SH SYNOPSIS
+.B debscope
+.SH DESCRIPTION
+.B debscope
+is a GTK desktop application that shows how disk space is used by installed
+packages, explains why each package is installed, and finds orphaned,
+third-party and leftover-configuration packages.
+.PP
+Packages can be staged for removal.
+Before anything changes, debscope previews the result with
+.B apt\-get \-\-simulate purge
+and warns when Essential or core desktop packages are affected.
+The removal itself runs through
+.BR pkexec (1),
+so the application never runs as root; authentication is requested through
+the
+.B io.github.debscope.manage\-packages
+PolicyKit action.
+.PP
+The same analyses are available from the terminal with
+.BR debscope\-cli (1).
+.SH FILES
+.TP
+.I /etc/debscope/origins.toml
+System-wide list of repository origins treated as official.
+.TP
+.I $XDG_CONFIG_HOME/debscope/origins.toml
+Per-user overrides; see
+.BR debscope\-cli (1).
+.TP
+.I /usr/libexec/debscope/debscope\-pkexec\-helper
+Privileged helper that purges packages; it accepts only names of installed
+packages.
+.SH SEE ALSO
+.BR debscope\-cli (1),
+.BR pkexec (1),
+.BR apt\-get (8)

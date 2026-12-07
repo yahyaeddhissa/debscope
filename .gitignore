@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pybuild/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# dpkg-buildpackage artifacts
+debian/.debhelper/
+debian/debscope/
+debian/files
+debian/*.substvars
+debian/*.debhelper.log
+debian/debhelper-build-stamp

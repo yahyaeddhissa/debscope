@@ -1,0 +1,23 @@
+# Repository origins debscope treats as official.
+#
+# Values are compared case-insensitively against the "Origin" field of each
+# repository's Release file (see `apt-cache policy` for the values on your system).
+# Anything else is reported as Third-Party; packages with no repository at all
+# are reported as Local / Obsolete.
+#
+# Per-user overrides: ~/.config/debscope/origins.toml
+#   official = [...]        replaces the list below
+#   extra_official = [...]  adds to it
+
+official = [
+    "Debian",
+    "Debian Backports",
+    "Ubuntu",
+    "linuxmint",
+    "pop-os-release",
+    "pop-os-apps",
+    "Raspbian",
+    "Raspberry Pi Foundation",
+    "Devuan",
+    "Kali",
+]

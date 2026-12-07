@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=debscope
+GenericName=Package Explorer
+Comment=Visualize, audit and safely clean installed Debian packages
+Exec=debscope
+Icon=io.github.debscope
+Terminal=false
+Categories=GTK;GNOME;System;PackageManager;
+Keywords=apt;dpkg;package;disk;usage;cleanup;orphan;purge;
+StartupNotify=true

@@ -1,0 +1,7 @@
+bin/debscope usr/bin
+bin/debscope-cli usr/bin
+helper/debscope-pkexec-helper usr/libexec/debscope
+data/io.github.debscope.desktop usr/share/applications
+data/io.github.debscope.policy usr/share/polkit-1/actions
+data/icons/hicolor/scalable/apps/io.github.debscope.svg usr/share/icons/hicolor/scalable/apps
+data/origins.toml etc/debscope

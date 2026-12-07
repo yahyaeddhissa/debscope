@@ -1,0 +1,78 @@
+#!/usr/bin/python3 -I
+"""Privileged helper executed through pkexec to purge packages.
+
+pkexec authorizes a whole binary, so this helper is the security boundary:
+it supports a single operation and refuses any argument that is not the
+name of a package currently known to dpkg. That keeps the polkit grant from
+being turned into arbitrary apt-get options (e.g. ``-o``) or installs
+(apt treats ``name+`` as "install").
+"""
+
+import os
+import re
+import subprocess
+import sys
+
+PACKAGE_NAME = re.compile(r"[a-z0-9][a-z0-9+.-]+(:[a-z0-9][a-z0-9-]*)?")
+LOCALE_VALUE = re.compile(r"[A-Za-z0-9_.@:-]*")
+MAX_PACKAGES = 1000
+# Second letter of dpkg's db:Status-Abbrev; "n" (not-installed) is excluded.
+PRESENT_STATES = frozenset("icUHFWt")
+SAFE_PATH = "/usr/sbin:/usr/bin:/sbin:/bin"
+
+
+def fail(message: str, code: int = 2) -> None:
+    """Print an error and exit without running apt-get."""
+    print(f"debscope-pkexec-helper: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def is_present_package(name: str) -> bool:
+    """Return True if dpkg knows *name* as installed or config-files."""
+    result = subprocess.run(
+        ["/usr/bin/dpkg-query", "-W", "-f=${db:Status-Abbrev}", name],
+        capture_output=True,
+        text=True,
+        env={"PATH": SAFE_PATH, "LC_ALL": "C"},
+        check=False,
+    )
+    status = result.stdout
+    return result.returncode == 0 and len(status) >= 2 and status[1] in PRESENT_STATES
+
+
+def build_environment() -> dict[str, str]:
+    """Return a minimal environment for apt-get, keeping only a sane locale."""
+    environment = {
+        "PATH": SAFE_PATH,
+        "DEBIAN_FRONTEND": "noninteractive",
+        "APT_LISTCHANGES_FRONTEND": "none",
+    }
+    for key in ("LANG", "LANGUAGE"):
+        value = os.environ.get(key, "")
+        if value and LOCALE_VALUE.fullmatch(value):
+            environment[key] = value
+    return environment
+
+
+def main(arguments: list[str]) -> None:
+    """Validate ``purge <package>...`` and replace this process with apt-get."""
+    if os.geteuid() != 0:
+        fail("must be run as root through pkexec", code=1)
+    if len(arguments) < 2 or arguments[0] != "purge":
+        fail("usage: debscope-pkexec-helper purge PACKAGE...")
+
+    packages = arguments[1:]
+    if len(packages) > MAX_PACKAGES:
+        fail(f"refusing more than {MAX_PACKAGES} packages at once")
+    for name in packages:
+        if not PACKAGE_NAME.fullmatch(name) or not is_present_package(name):
+            fail(f"not an installed package: {name!r}")
+
+    # No --allow-remove-essential: apt-get -y aborts if an Essential package is hit.
+    command = ["/usr/bin/apt-get", "purge", "-y", *packages]
+    sys.stdout.flush()
+    os.execve(command[0], command, build_environment())
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "debscope"
+version = "0.1.0"
+description = "Visualize, audit and safely clean installed Debian packages"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Yahya Eddhissa", email = "yahya.eddhissa@proton.me" }]
+requires-python = ">=3.11"
+# Runtime dependencies (python3-apt, python3-gi, ...) come from Debian packages,
+# see debian/control.
+dependencies = []
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Environment :: X11 Applications :: GTK",
+]
+
+[project.urls]
+Homepage = "https://github.com/yahyaeddhissa/debscope"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # bugbear
+    "UP",  # pyupgrade
+    "SIM", # simplify
+    "N",   # pep8-naming
+    "RUF", # ruff-specific
+    "C90", # mccabe complexity
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+packages = ["debscope"]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["apt", "apt.*", "apt_pkg", "gi", "gi.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

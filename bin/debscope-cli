@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+"""Command-line entry point for the debscope audit engine."""
+
+import sys
+
+from debscope.cli.main import main
+
+sys.exit(main())

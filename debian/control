@@ -1,0 +1,41 @@
+Source: debscope
+Section: admin
+Priority: optional
+Maintainer: Yahya Eddhissa <yahya.eddhissa@proton.me>
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-sequence-python3,
+ pybuild-plugin-pyproject,
+ python3-all,
+ python3-setuptools,
+ python3-pytest <!nocheck>,
+Standards-Version: 4.7.0
+Homepage: https://github.com/yahyaeddhissa/debscope
+Vcs-Browser: https://github.com/yahyaeddhissa/debscope
+Vcs-Git: https://github.com/yahyaeddhissa/debscope.git
+Rules-Requires-Root: no
+
+Package: debscope
+Architecture: all
+Depends:
+ ${misc:Depends},
+ ${python3:Depends},
+ python3,
+ python3-gi,
+ python3-gi-cairo,
+ gir1.2-gtk-4.0,
+ gir1.2-adw-1,
+ python3-apt,
+ pkexec | policykit-1,
+Description: visualize, audit and safely clean installed packages
+ debscope is a GTK 4 / Libadwaita application that shows where disk space
+ goes on a Debian system and why each package is installed.
+ .
+ Features:
+  * disk usage treemap grouped by Debian section, by direct size or by
+    true footprint (space actually reclaimed on removal)
+  * "why is this installed?" reverse dependency tracer
+  * audits for orphaned, third-party, local and residual-config packages
+  * dry-run preview and PolicyKit-authenticated purge of staged packages
+ .
+ The command-line tool debscope-cli exposes the same audit engine.

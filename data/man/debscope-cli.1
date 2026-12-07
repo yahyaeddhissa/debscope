@@ -1,0 +1,143 @@
+.TH DEBSCOPE-CLI 1 "December 2026" "debscope 0.1.0" "User Commands"
+.SH NAME
+debscope-cli \- audit installed Debian packages from the command line
+.SH SYNOPSIS
+.B debscope-cli
+.RB [ \-\-json ]
+.RB [ \-v ]
+.B footprint
+.RB [ \-\-top
+.IR N ]
+.RB [ \-\-sort
+.BR exclusive | direct ]
+.RI [ package ...]
+.br
+.B debscope-cli
+.RB [ \-\-json ]
+.RB [ \-v ]
+.B why
+.RB [ \-\-max
+.IR N ]
+.I package
+.br
+.B debscope-cli
+.RB [ \-\-json ]
+.RB [ \-v ]
+.BR orphans " | " thirdparty " | " residual
+.SH DESCRIPTION
+.B debscope-cli
+reads the APT cache and the dpkg database and reports how disk space is used
+by installed packages, why packages are installed, and which packages are
+candidates for cleanup.
+It never modifies the system and does not need root privileges.
+.PP
+Like APT's autoremove, debscope treats manually installed packages,
+Essential and Protected packages, packages matching
+.B APT::NeverAutoRemove
+and the kernels APT protects as
+.IR roots :
+everything else is installed only because a root needs it.
+Depends, Pre-Depends, Recommends and Suggests all keep packages installed,
+matching APT's defaults.
+.SH COMMANDS
+.TP
+.B footprint
+List the packages with the largest true footprint.
+The
+.I direct size
+is a package's own installed size; its
+.I true footprint
+also counts every dependency that nothing else needs, which is the space
+actually freed by removing it.
+With package names, show details for each instead: the packages freed with it,
+and the
+.I cascade
+(packages
+.B apt\-get purge \-\-autoremove
+would also remove because they depend on it, plus the dependencies this leaves
+unneeded).
+.RS
+.TP
+.BI \-\-top " N"
+Number of rows to list (default: 20).
+.TP
+.B \-\-sort exclusive\fR|\fBdirect
+Sort by true footprint (default) or direct size.
+.RE
+.TP
+.B why
+Show the shortest dependency chains leading from root packages to
+.IR package .
+.RS
+.TP
+.BI \-\-max " N"
+Maximum number of chains, one per root (default: 5).
+.RE
+.TP
+.B orphans
+List auto-installed, non-root packages that no installed package depends on.
+.TP
+.B thirdparty
+List packages whose installed version does not come from an official
+repository, including local
+.B .deb
+installs and packages no repository provides any more.
+.TP
+.B residual
+List removed packages whose configuration files are still present
+(dpkg state
+.BR rc ).
+.SH OPTIONS
+.TP
+.B \-\-json
+Print machine-readable JSON instead of tables.
+.TP
+.BR \-v ", " \-\-verbose
+Report loading progress on standard error.
+.TP
+.B \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Show a help message; also accepted after a command.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+The command failed, for example because the named package is not installed.
+.TP
+.B 2
+Invalid command-line arguments.
+.SH FILES
+.TP
+.I /etc/debscope/origins.toml
+System-wide list of repository origins treated as official.
+.TP
+.I $XDG_CONFIG_HOME/debscope/origins.toml
+Per-user overrides (default
+.IR ~/.config/debscope/origins.toml ).
+.B official
+replaces the list,
+.B extra_official
+adds to it.
+Values are compared case-insensitively with the
+.B Origin
+field shown by
+.BR "apt\-cache policy" .
+.SH EXAMPLES
+.TP
+.B debscope\-cli footprint \-\-top 10
+The ten packages whose removal would free the most space.
+.TP
+.B debscope\-cli why libgtk\-4\-1
+Which installed applications need GTK 4.
+.TP
+.B debscope\-cli \-\-json orphans
+Orphaned packages as JSON.
+.SH SEE ALSO
+.BR debscope (1),
+.BR apt\-get (8),
+.BR apt\-mark (8),
+.BR dpkg\-query (1)

@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+"""Graphical entry point for debscope (the GTK application lands in Phase 2)."""
+
+import sys
+
+from debscope.ui.application import main
+
+sys.exit(main())

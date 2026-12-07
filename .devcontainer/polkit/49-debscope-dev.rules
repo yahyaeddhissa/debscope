@@ -1,0 +1,11 @@
+// Development container only: let the vscode user run pkexec without an
+// authentication agent, since no desktop session exists inside the container.
+polkit.addRule(function (action, subject) {
+    var allowed = [
+        "io.github.debscope.manage-packages",
+        "org.freedesktop.policykit.exec"
+    ];
+    if (subject.user == "vscode" && allowed.indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+    }
+});
