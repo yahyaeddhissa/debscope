@@ -4,7 +4,8 @@ import argparse
 from collections.abc import Callable
 
 from debscope.cli.render import CommandResult, table
-from debscope.core.models import DependencyChain, DepKind, OriginKind
+from debscope.core.models import DependencyChain, DepKind
+from debscope.core.package_filter import origin_text
 from debscope.core.residual import query_residual_packages
 from debscope.core.snapshot import SystemSnapshot
 from debscope.core.units import format_size
@@ -165,10 +166,7 @@ def _package_listing(snapshot: SystemSnapshot, names: list[str]) -> CommandResul
     for name in sorted(names, key=by_footprint, reverse=True):
         package = snapshot.graph.package(name)
         sizes = snapshot.footprints.of(name)
-        if package.origin_kind is OriginKind.LOCAL:
-            origin = _("Local / Obsolete")
-        else:
-            origin = package.origin_label
+        origin = origin_text(package)
         direct, exclusive = format_size(sizes.direct_size), format_size(sizes.exclusive_size)
         rows.append([name, package.version, origin, direct, exclusive])
         data.append(

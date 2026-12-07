@@ -6,6 +6,7 @@ import sys
 from debscope import __version__
 from debscope.cli import commands
 from debscope.cli.render import emit
+from debscope.core.settings import load_settings
 from debscope.core.snapshot import SystemSnapshot, build_snapshot
 from debscope.i18n import _
 
@@ -55,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"… {message}", file=sys.stderr)
 
     def load_snapshot() -> SystemSnapshot:
-        return build_snapshot(progress=report)
+        return build_snapshot(load_settings(), progress=report)
 
     try:
         result = args.handler(load_snapshot, args)

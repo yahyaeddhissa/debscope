@@ -37,8 +37,15 @@ Essential and Protected packages, packages matching
 and the kernels APT protects as
 .IR roots :
 everything else is installed only because a root needs it.
-Depends, Pre-Depends, Recommends and Suggests all keep packages installed,
-matching APT's defaults.
+Depends and Pre-Depends always keep packages installed.
+Recommends and Suggests do when APT's
+.B APT::AutoRemove::RecommendsImportant
+and
+.B APT::AutoRemove::SuggestsImportant
+say so, unless
+.I settings.ini
+overrides them (see
+.BR FILES ).
 .SH COMMANDS
 .TP
 .B footprint
@@ -126,6 +133,25 @@ Values are compared case-insensitively with the
 .B Origin
 field shown by
 .BR "apt\-cache policy" .
+.TP
+.I $XDG_CONFIG_HOME/debscope/settings.ini
+Preferences shared with
+.BR debscope (1),
+normally edited from its Preferences dialog.
+In the
+.B [analysis]
+section,
+.B keep\-recommends
+and
+.B keep\-suggests
+are
+.BR apt ,
+.B yes
+or
+.BR no ,
+and
+.B extra\-origins
+lists further official origins, one per line.
 .SH EXAMPLES
 .TP
 .B debscope\-cli footprint \-\-top 10

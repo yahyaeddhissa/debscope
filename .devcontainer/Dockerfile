@@ -12,6 +12,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gir1.2-gtk-4.0 \
         gir1.2-adw-1 \
         adwaita-icon-theme \
+        librsvg2-common \
+        gtk-update-icon-cache \
         fonts-cantarell \
         libgl1-mesa-dri \
         mesa-vulkan-drivers \

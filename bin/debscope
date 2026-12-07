@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Graphical entry point for debscope (the GTK application lands in Phase 2)."""
+"""Graphical entry point for debscope."""
 
 import sys
 

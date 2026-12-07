@@ -61,8 +61,8 @@ def user_config_path() -> Path:
     return Path(config_home) / "debscope" / "origins.toml"
 
 
-def load_origin_policy(paths: Sequence[Path] | None = None) -> OriginPolicy:
-    """Load the official origins, letting later config files override earlier ones.
+def load_origin_names(paths: Sequence[Path] | None = None) -> list[str]:
+    """Load the official origin names, letting later config files override earlier ones.
 
     Each file may set ``official`` (replaces the list) and/or
     ``extra_official`` (extends it). Unreadable or invalid files are skipped
@@ -77,7 +77,14 @@ def load_origin_policy(paths: Sequence[Path] | None = None) -> OriginPolicy:
         extra = config.get("extra_official")
         if _is_string_list(extra):
             names += extra
-    return OriginPolicy.from_names(names)
+    return names
+
+
+def load_origin_policy(
+    paths: Sequence[Path] | None = None, extra: Iterable[str] = ()
+) -> OriginPolicy:
+    """Policy from the config files plus *extra* names (from settings.ini)."""
+    return OriginPolicy.from_names([*load_origin_names(paths), *extra])
 
 
 def _read_toml(path: Path) -> dict[str, object]:

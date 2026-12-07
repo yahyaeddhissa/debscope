@@ -11,7 +11,7 @@ from debscope.core.autoremove_rules import (
     never_autoremove_matcher,
     protected_kernel_unames,
 )
-from debscope.core.models import PackageInfo
+from debscope.core.models import DepKind, PackageInfo
 from debscope.core.origins import OriginPolicy
 from debscope.i18n import _
 
@@ -39,6 +39,16 @@ def load_installed_packages(
         info = _to_package_info(package, version, policy, never_autoremove)
         packages[info.name] = info
     return packages
+
+
+def read_apt_keep_kinds() -> frozenset[DepKind]:
+    """Dependency kinds APT's autoremove honours; only valid once ``apt.Cache()`` exists."""
+    kinds = {DepKind.DEPENDS}
+    if apt_pkg.config.find_b("APT::AutoRemove::RecommendsImportant", True):
+        kinds.add(DepKind.RECOMMENDS)
+    if apt_pkg.config.find_b("APT::AutoRemove::SuggestsImportant", True):
+        kinds.add(DepKind.SUGGESTS)
+    return frozenset(kinds)
 
 
 def _never_autoremove_matcher(

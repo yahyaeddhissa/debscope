@@ -61,6 +61,11 @@ warn_unreachable = true
 module = ["apt", "apt.*", "apt_pkg", "gi", "gi.*"]
 ignore_missing_imports = true
 
+# PyGObject ships no type stubs, so GTK base classes are Any.
+[[tool.mypy.overrides]]
+module = ["debscope.ui.*"]
+disallow_subclassing_any = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
