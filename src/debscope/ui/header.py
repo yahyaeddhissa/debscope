@@ -5,11 +5,9 @@ from gi.repository import Adw, Gio, GObject, Gtk
 from debscope.i18n import _
 
 
-def build_header(views: Adw.ViewStack, split: Adw.OverlaySplitView) -> Adw.HeaderBar:
+def build_header(switcher: Adw.ViewSwitcher, split: Adw.OverlaySplitView) -> Adw.HeaderBar:
     """Return the window's header bar; buttons use window and app actions."""
-    header = Adw.HeaderBar(
-        title_widget=Adw.ViewSwitcher(stack=views, policy=Adw.ViewSwitcherPolicy.WIDE)
-    )
+    header = Adw.HeaderBar(title_widget=switcher)
     header.pack_start(
         Gtk.Button(
             icon_name="view-refresh-symbolic",

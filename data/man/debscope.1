@@ -9,11 +9,24 @@ is a GTK desktop application that shows how disk space is used by installed
 packages, explains why each package is installed, and finds orphaned,
 third-party and leftover-configuration packages.
 .PP
-Packages can be staged for removal.
-Before anything changes, debscope previews the result with
+The
+.B Packages
+view lists every installed package with its direct size and true footprint,
+and filters by audit category.
+The
+.B Treemap
+view draws packages as blocks grouped by Debian section; blocks are sized by
+direct size or by true footprint.
+The
+.B Dependencies
+view shows the why-installed chains that lead to a package, and the packages
+it depends on.
+Selecting a package in any view shows its details in the inspector.
+.PP
+Removing packages is not available yet; the planned flow previews the result
+with
 .B apt\-get \-\-simulate purge
-and warns when Essential or core desktop packages are affected.
-The removal itself runs through
+before removal runs through
 .BR pkexec (1),
 so the application never runs as root; authentication is requested through
 the

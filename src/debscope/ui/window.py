@@ -14,6 +14,7 @@ from debscope.core.package_filter import (
 from debscope.core.settings import ANALYSIS_FIELDS
 from debscope.core.snapshot import SystemSnapshot
 from debscope.i18n import _
+from debscope.ui.dependency_page import DependencyPage
 from debscope.ui.filter_bar import FilterBar
 from debscope.ui.header import build_header
 from debscope.ui.inspector import Inspector
@@ -21,6 +22,7 @@ from debscope.ui.package_list import PackageList
 from debscope.ui.residual_list import ResidualList
 from debscope.ui.settings_store import SettingsStore
 from debscope.ui.snapshot_loader import load_snapshot_async
+from debscope.ui.treemap_page import TreemapPage
 
 NARROW_LAYOUT = "max-width: 860sp"
 
@@ -55,6 +57,16 @@ class MainWindow(Adw.ApplicationWindow):
         self._views.add_titled_with_icon(
             self._build_packages_page(), "packages", _("Packages"), "view-list-symbolic"
         )
+        self._treemap = TreemapPage()
+        self._views.add_titled_with_icon(
+            self._treemap, "treemap", _("Treemap"), "view-grid-symbolic"
+        )
+        self._explorer = DependencyPage()
+        self._views.add_titled_with_icon(
+            self._explorer, "dependencies", _("Dependencies"), "network-workgroup-symbolic"
+        )
+        self._switcher = Adw.ViewSwitcher(stack=self._views, policy=Adw.ViewSwitcherPolicy.WIDE)
+        self._switcher_bar = Adw.ViewSwitcherBar(stack=self._views)
         self._split = Adw.OverlaySplitView(
             content=self._views,
             sidebar=self._inspector,
@@ -68,7 +80,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._error = self._build_error_page()
         self._pages = self._build_pages()
         toolbar = Adw.ToolbarView(content=self._pages)
-        toolbar.add_top_bar(build_header(self._views, self._split))
+        toolbar.add_top_bar(build_header(self._switcher, self._split))
+        toolbar.add_bottom_bar(self._switcher_bar)
         self.set_content(toolbar)
         self._add_narrow_breakpoint()
         self._install_actions()
@@ -115,6 +128,8 @@ class MainWindow(Adw.ApplicationWindow):
     def _add_narrow_breakpoint(self) -> None:
         breakpoint_ = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(NARROW_LAYOUT))
         breakpoint_.add_setter(self._split, "collapsed", True)
+        breakpoint_.add_setter(self._switcher, "visible", False)
+        breakpoint_.add_setter(self._switcher_bar, "reveal", True)
         self.add_breakpoint(breakpoint_)
 
     def _install_actions(self) -> None:
@@ -140,6 +155,8 @@ class MainWindow(Adw.ApplicationWindow):
             lambda _list, item: self._reveal(self._inspector.show_residual, item.residual),
         )
         self._inspector.connect("navigate", lambda _inspector, name: self.navigate(name))
+        self._treemap.connect("package-selected", lambda _page, name: self.navigate(name))
+        self._explorer.connect("navigate", lambda _page, name: self.navigate(name))
         self._settings.connect("changed", self._on_setting_changed)
         self.connect("close-request", self._on_close_request)
 
@@ -184,6 +201,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._packages.set_snapshot(snapshot)
         self._residuals.set_residuals(snapshot.residuals)
         self._inspector.set_snapshot(snapshot)
+        self._treemap.set_snapshot(snapshot)
+        self._explorer.set_snapshot(snapshot)
         self._apply_filters()
         self._pages.set_visible_child_name("main")
         self._finish_loading()
@@ -231,6 +250,8 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _show_package(self, name: str) -> None:
         self._selected_package = name
+        self._treemap.set_selected(name)
+        self._explorer.show_package(name)
         self._reveal(self._inspector.show_package, name)
 
     def _reveal(self, show: Callable[[T], None], value: T) -> None:

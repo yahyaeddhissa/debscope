@@ -14,7 +14,7 @@ def why_group(
 ) -> Adw.PreferencesGroup:
     """Explain why *package* is installed, with clickable dependency chains."""
     group = Adw.PreferencesGroup(title=_("Why Is This Installed?"))
-    reason = _root_reason(package)
+    reason = root_reason(package)
     if reason:
         group.add(_text_row(reason))
         return group
@@ -26,7 +26,7 @@ def why_group(
     return group
 
 
-def _root_reason(package: PackageInfo) -> str:
+def root_reason(package: PackageInfo) -> str:
     """Why APT keeps a root package by itself, or "" for other packages."""
     if package.is_manual:
         return _("Installed manually.")

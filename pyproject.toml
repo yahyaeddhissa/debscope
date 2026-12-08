@@ -58,13 +58,14 @@ strict = true
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["apt", "apt.*", "apt_pkg", "gi", "gi.*"]
+module = ["apt", "apt.*", "apt_pkg", "cairo", "gi", "gi.*"]
 ignore_missing_imports = true
 
-# PyGObject ships no type stubs, so GTK base classes are Any.
+# PyGObject and pycairo expose untyped generics, so GTK base classes and Context are Any.
 [[tool.mypy.overrides]]
 module = ["debscope.ui.*"]
 disallow_subclassing_any = false
+disallow_any_generics = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
